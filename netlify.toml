@@ -5,5 +5,12 @@
 [build.environment]
   NODE_VERSION = "24"
 
-[server.scale]
-  max = 1
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/api"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Content-Type-Options = "nosniff"
