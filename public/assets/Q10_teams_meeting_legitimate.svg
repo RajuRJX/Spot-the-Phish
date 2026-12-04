@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <defs>
+    <linearGradient id="top" x1="0" x2="1"><stop offset="0" stop-color="#0875c9"/><stop offset="1" stop-color="#0756a6"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#10233e" flood-opacity=".16"/></filter>
+  </defs>
+  <rect width="1440" height="900" fill="#eef2f7"/>
+  <rect x="0" y="0" width="1440" height="75" fill="url(#top)"/>
+  <text x="45" y="49" font-family="Arial, sans-serif" font-size="29" font-weight="700" fill="#fff">Outlook</text>
+  <rect x="300" y="18" width="670" height="38" rx="9" fill="#ffffff" opacity=".95"/>
+  <text x="326" y="44" font-family="Arial, sans-serif" font-size="18" fill="#68788d">Search</text>
+  <text x="1320" y="48" font-family="Arial, sans-serif" font-size="23" fill="#fff">⚙</text>
+  <rect x="24" y="98" width="200" height="52" rx="8" fill="#0875d1"/>
+  <text x="54" y="131" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#fff">New mail</text>
+  <text x="28" y="222" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Inbox</text>
+  <text x="28" y="272" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Sent Items</text>
+  <text x="28" y="322" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Drafts</text>
+  <text x="28" y="372" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Archive</text>
+  <rect x="258" y="98" width="1150" height="770" rx="16" fill="#fff" filter="url(#shadow)"/>
+  <text x="302" y="154" font-family="Arial, sans-serif" font-size="17" fill="#6f7f92">Reply     Reply all     Forward</text>
+  <line x1="286" y1="180" x2="1380" y2="180" stroke="#e2e7ee" stroke-width="2"/>
+  <text x="310" y="235" font-family="Arial, sans-serif" font-size="32" font-weight="700" fill="#17263b">Security Expo Q&amp;A — Microsoft Teams meeting</text>
+  <rect x="1090" y="196" width="274" height="44" rx="7" fill="#b7253d"/>
+  <text x="1227" y="225" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#fff">TRAINING SIMULATION</text>
+  <circle cx="356" cy="302" r="35" fill="#dceaff"/>
+  <text x="356" y="311" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#245da8">IT</text>
+  <text x="410" y="294" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#1d2c40">IT Support &lt;it-support@northstar.example&gt;</text>
+  <text x="410" y="326" font-family="Arial, sans-serif" font-size="18" fill="#6d7e92">To: You</text>
+  <text x="1110" y="315" font-family="Arial, sans-serif" font-size="17" fill="#6d7e92">Fri, 4 Dec 2026, 2:00 PM</text>
+  <line x1="286" y1="360" x2="1380" y2="360" stroke="#e6ebf1" stroke-width="2"/>
+  <rect x="310" y="390" width="1020" height="95" rx="12" fill="#f2f6fb"/>
+  <rect x="340" y="414" width="58" height="50" rx="9" fill="#6156d9"/>
+  <text x="369" y="447" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#fff">T</text>
+  <text x="423" y="429" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#22344b">Microsoft Teams meeting</text>
+  <text x="423" y="459" font-family="Arial, sans-serif" font-size="17" fill="#64758b">Organizer: IT Support · Security Expo Q&amp;A</text>
+  <text x="316" y="539" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Hi team,</text>
+  <text x="316" y="584" font-family="Arial, sans-serif" font-size="21" fill="#24364c">You are invited to the Security Expo Q&amp;A session you registered for.</text>
+  <text x="316" y="624" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Friday, 4 December · 3:00 PM–3:30 PM (IST)</text>
+  <text x="316" y="664" font-family="Arial, sans-serif" font-size="21" fill="#24364c">Join using the Microsoft Teams meeting link below.</text>
+  <rect x="316" y="700" width="310" height="58" rx="9" fill="#0875d1"/>
+  <text x="471" y="737" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#fff">Join Microsoft Teams Meeting</text>
+  <text x="316" y="791" font-family="Arial, sans-serif" font-size="17" fill="#075db7">https://teams.microsoft.com/l/meetup-join/...</text>
+  <text x="316" y="834" font-family="Arial, sans-serif" font-size="18" fill="#677991">Regards, IT Support · Northstar Technologies</text>
+</svg>
