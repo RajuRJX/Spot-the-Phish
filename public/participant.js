@@ -1,75 +1,37 @@
 const $ = (id) => document.getElementById(id);
-let socket = null;
-let participantId = localStorage.getItem("spotphish_id") || "";
+let participantId = localStorage.getItem("spotphish_id") || (crypto.randomUUID ? crypto.randomUUID() : `p-${Date.now()}-${Math.random().toString(16).slice(2)}`);
 let displayName = localStorage.getItem("spotphish_name") || "";
+let gameCode = new URLSearchParams(window.location.search).get("code") || localStorage.getItem("spotphish_code") || "";
+let joined = false;
 let currentState = null;
 let lastQuestionId = "";
-let pendingName = "";
-let connected = false;
+let pollBusy = false;
+localStorage.setItem("spotphish_id", participantId);
+if (gameCode) $("game-code").value = gameCode.toUpperCase().slice(0, 6);
+if (displayName) $("nickname").value = displayName;
 
-function wsUrl() {
-  const proto = window.location.protocol === "https:" ? "wss:" : "ws:";
-  return `${proto}//${window.location.host}/api/ws`;
-}
 function show(id, visible) { $(id).classList.toggle("hidden", !visible); }
+function setText(id, text) { $(id).textContent = text ?? ""; }
 function formatTime(ms) {
   const seconds = Math.max(0, Math.ceil(ms / 1000));
-  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const minutes = Math.floor(seconds / 60);
+  return `${String(minutes).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 }
-function setText(id, value) { $(id).textContent = value ?? ""; }
-function setConnection(text, good = false) {
+function setConnection(text, online = false) {
   setText("connection-pill", text);
-  $("connection-pill").classList.toggle("connected", good);
+  $("connection-pill").classList.toggle("connected", online);
 }
-function send(payload) {
-  if (!socket || socket.readyState !== WebSocket.OPEN) return false;
-  socket.send(JSON.stringify(payload));
-  return true;
+async function api(action, payload = {}) {
+  const response = await fetch("/api", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    cache: "no-store",
+    body: JSON.stringify({ action, ...payload })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || result.error) throw new Error(result.error || `Request failed (${response.status}).`);
+  return result;
 }
-function connect() {
-  if (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING)) return;
-  setConnection("CONNECTING", false);
-  socket = new WebSocket(wsUrl());
-  socket.addEventListener("open", () => {
-    connected = true;
-    setConnection("CONNECTED", true);
-    if (pendingName || (participantId && displayName)) {
-      send({ type: "player_join", name: pendingName || displayName, participantId });
-    }
-  });
-  socket.addEventListener("message", (event) => {
-    let message;
-    try { message = JSON.parse(event.data); } catch { return; }
-    if (message.type === "error") {
-      setText("join-error", message.message);
-      const active = $("game-card").classList.contains("hidden") === false;
-      if (!active) show("join-card", true);
-      return;
-    }
-    if (message.type === "player_joined") {
-      participantId = message.participantId;
-      displayName = pendingName || displayName;
-      localStorage.setItem("spotphish_id", participantId);
-      localStorage.setItem("spotphish_name", displayName);
-      pendingName = "";
-      show("join-card", false); show("game-card", true);
-      render(message.state);
-      return;
-    }
-    if (message.type === "answer_received") {
-      render(message.state);
-      return;
-    }
-    if (message.type === "state") render(message.state);
-  });
-  socket.addEventListener("close", () => {
-    connected = false;
-    setConnection("RECONNECTING", false);
-    setTimeout(connect, 1800);
-  });
-  socket.addEventListener("error", () => setConnection("OFFLINE", false));
-}
-
 function showGamePart(id) {
   ["lobby-view", "question-view", "reveal-view", "final-view"].forEach((part) => $(part).classList.add("hidden"));
   $(id).classList.remove("hidden");
@@ -88,20 +50,21 @@ function fillLeaderboard(node, list) {
   });
 }
 function render(state) {
+  if (!state) return;
   currentState = state;
   if (!state.participantRegistered) {
+    joined = false;
     show("game-card", false); show("join-card", true);
-    if (displayName) $("nickname").value = displayName;
-    if (state.phase !== "lobby") setText("join-error", "This game has started. Ask the host to reset for a new group.");
+    if (state.phase !== "lobby") setText("join-error", "This session is no longer active. Scan the latest QR code from the host.");
     return;
   }
+  joined = true;
   show("join-card", false); show("game-card", true);
   setText("player-game-clock", formatTime(state.gameTimeLeftMs));
   setText("player-question-clock", state.phase === "question" ? formatTime(state.questionTimeLeftMs) : "00:00");
   const phaseLabels = { lobby: "WAITING FOR HOST", question: "QUESTION LIVE", reveal: "ANSWER REVEALED", final: "GAME COMPLETE" };
   setText("phase-pill", phaseLabels[state.phase] || "LIVE");
   setText("round-count", state.questionIndex >= 0 ? `QUESTION ${state.questionIndex + 1} OF ${state.totalQuestions}` : `${state.participantCount} PLAYERS JOINED`);
-
   if (state.phase === "lobby") {
     lastQuestionId = "";
     showGamePart("lobby-view");
@@ -122,9 +85,16 @@ function render(state) {
         const button = document.createElement("button");
         button.className = "answer-option"; button.type = "button"; button.textContent = label;
         button.disabled = state.myAnswered;
-        button.addEventListener("click", () => {
+        button.addEventListener("click", async () => {
           area.querySelectorAll("button").forEach((b) => { b.disabled = true; });
-          if (!send({ type: "player_answer", optionIndex: index })) setText("submitted-note", "Connection lost. Reconnecting…");
+          try {
+            const result = await api("player_answer", { participantId, optionIndex: index });
+            render(result.state);
+          } catch (error) {
+            setText("join-error", error.message);
+            setText("submitted-note", error.message);
+            show("submitted-note", true);
+          }
         });
         area.appendChild(button);
       });
@@ -159,20 +129,48 @@ function render(state) {
     fillLeaderboard($("participant-leaderboard"), state.leaderboard);
   }
 }
-
-$("join-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  pendingName = $("nickname").value.trim();
-  if (!pendingName) return;
-  displayName = pendingName;
-  setText("join-error", "");
-  connect();
-  if (socket && socket.readyState === WebSocket.OPEN) send({ type: "player_join", name: pendingName, participantId });
-});
-
-if (participantId && displayName) {
-  $("nickname").value = displayName;
-  connect();
-} else {
-  connect();
+async function pollState() {
+  if (!joined || pollBusy) return;
+  pollBusy = true;
+  try {
+    const result = await api("get_state", { participantId });
+    render(result.state);
+    setConnection("CONNECTED", true);
+  } catch {
+    setConnection("RECONNECTING", false);
+  } finally {
+    pollBusy = false;
+  }
 }
+$("join-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  displayName = $("nickname").value.trim();
+  gameCode = $("game-code").value.trim().toUpperCase();
+  if (!displayName || !gameCode) return;
+  setText("join-error", "");
+  setConnection("JOINING…", false);
+  try {
+    const result = await api("player_join", { name: displayName, gameCode, participantId });
+    participantId = result.participantId;
+    localStorage.setItem("spotphish_id", participantId);
+    localStorage.setItem("spotphish_name", displayName);
+    localStorage.setItem("spotphish_code", gameCode);
+    const url = new URL(window.location.href);
+    url.searchParams.set("code", gameCode);
+    window.history.replaceState({}, "", url);
+    setConnection("CONNECTED", true);
+    render(result.state);
+  } catch (error) {
+    setConnection("NOT JOINED", false);
+    setText("join-error", error.message);
+  }
+});
+if (participantId && displayName && gameCode) {
+  api("get_state", { participantId }).then((result) => {
+    if (result.state?.participantRegistered) {
+      render(result.state);
+      setConnection("CONNECTED", true);
+    }
+  }).catch(() => {});
+}
+setInterval(pollState, 1000);
