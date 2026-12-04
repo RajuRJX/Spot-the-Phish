@@ -14,12 +14,13 @@
       <div><div class="eyebrow">SECURITY EXPO CHALLENGE</div><h1>Spot the <span>Phish</span></h1></div>
       <div class="brand-spacer"></div><span id="connection-pill" class="connection-pill">CONNECTING</span>
     </header>
-
     <section id="join-card" class="panel join-card">
       <div class="eyebrow">PLAY THE LIVE QUIZ</div>
       <h2>Can you spot the red flags?</h2>
       <p class="muted">Enter a nickname to join the SOC challenge on the main booth screen.</p>
       <form id="join-form">
+        <label for="game-code">Game code</label>
+        <input id="game-code" maxlength="6" minlength="6" autocomplete="one-time-code" autocapitalize="characters" placeholder="Enter the 6-character code" required>
         <label for="nickname">Your nickname</label>
         <input id="nickname" maxlength="24" autocomplete="nickname" placeholder="e.g. CyberNinja" required>
         <button class="primary-button" type="submit">Join the game <span>→</span></button>
@@ -30,9 +31,8 @@
         <div><strong>1,000</strong><small>max points / question</small></div>
       </div>
       <p id="join-error" class="error-message" role="alert"></p>
-      <p class="tiny muted">No account or app installation required. Use the same Wi-Fi is not required; this game is hosted online.</p>
+      <p class="tiny muted">No account or app installation required. Scan the host QR code or enter the 6-character game code.</p>
     </section>
-
     <section id="game-card" class="panel game-card hidden">
       <div class="status-row">
         <span id="phase-pill" class="pill">WAITING FOR HOST</span>
