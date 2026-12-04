@@ -1,106 +1,91 @@
-SPOT THE PHISH — NETLIFY MULTIPLAYER VERSION
-============================================
+SPOT THE PHISH — NETLIFY FUNCTIONS + SUPABASE EDITION
 
-WHAT'S INCLUDED
-- Public participant page: /
-- Host console: /host.html
-- 10-minute overall quiz timer (server-enforced)
-- 30-second server-enforced timer for each question
-- Host chooses 4 to 8 questions before starting
-- Every game contains a balanced mix of phishing and legitimate examples
-  (even counts are split equally; odd counts differ by one)
-- Question order is shuffled for each session
-- Time-based scoring: correct answers earn up to 1,000 points, decreasing
-  linearly with time remaining; wrong answers or timeout earn 0
-- Live answers, player count and leaderboard over WebSockets
-- Ten illustrated phishing/legitimate scenarios across email, SMS, login, QR
-  and Teams formats. All names/domains are fictional; do not follow links in images.
+WHY THIS VERSION
+The old deploy used Netlify Server and failed because it is not enabled on the current Netlify plan. This version uses a normal Netlify Function at POST /api and Supabase Postgres for shared game state. It does not use netlify/server or @netlify/server.
 
-IMPORTANT NETLIFY REQUIREMENT
-This project uses Netlify Server for WebSockets and in-memory multiplayer state.
-Netlify Server is currently in Early Access. Check that it is enabled for your
-Netlify account before deploying. Netlify documents it as available on
-credit-based plans and Enterprise plans with credits enabled; current plan and
-instance restrictions may change during Early Access.
-Official docs:
-https://docs.netlify.com/build/server/get-started/
-https://docs.netlify.com/build/server/real-time/
-https://docs.netlify.com/build/server/limits/
+FEATURES
+- Host console at /host.html protected by HOST_PIN
+- Players join using QR code + six-character game code
+- Host chooses 4–8 questions before starting
+- Balanced phishing/legitimate selection from 10 scenarios (6 phishing, 4 legitimate)
+- Even counts split equally; odd counts differ by one
+- Randomized question order
+- 10-minute overall timer and 30-second per-question timer
+- Correct answers earn round(1000 * milliseconds remaining / 30000)
+- Wrong answers or timeout earn 0
+- Live participant list and leaderboard
+- Answer explanations and key takeaways
+- Reset creates a new game code for the next group
 
-The app intentionally sets the server maximum to ONE instance. This keeps the
-short-lived in-memory game state shared by the host and all connected players.
-It is designed for one booth game at a time, not multiple simultaneous events.
-The WebSocket session is short (10 minutes) and reconnects are supported only
-while the current server instance/session remains available. If the instance is
-restarted, the game state is cleared; reset and start a new session.
+STEP 1 — CREATE SUPABASE DATABASE
+1. Create a project at https://supabase.com/.
+2. Open Project -> SQL Editor -> New query.
+3. Copy all of supabase/setup.sql into the SQL Editor and click Run.
+4. Open Project Settings -> API Keys.
+5. Copy the Project URL and a server-side Secret key (sb_secret_...). Keep this key private.
+   The legacy service_role JWT key is also supported.
 
-DEPLOY USING A GITHUB REPOSITORY (RECOMMENDED)
-1. Extract this ZIP.
-2. Create a new private GitHub repository, for example spot-the-phish.
-3. Upload the contents of this folder to the repository root (not the parent
-   folder that contains this folder).
-4. In Netlify, choose Add new project -> Import an existing project.
-5. Connect the GitHub repository.
-6. Netlify should detect netlify.toml. Confirm:
-      Build command: npm run build
-      Publish directory: public
-7. Confirm the project is using Node.js 24 or newer. This is set in netlify.toml.
-8. Before deploying, open Site configuration -> Environment variables and add:
-      Key: HOST_PIN
-      Value: choose a strong private PIN/passphrase (at least 12 characters)
-   Make sure the variable is available to Functions/Server runtime. Do not put
-   this PIN in any public HTML or JavaScript file.
-9. Deploy the site. Netlify Server requires Netlify CLI 27.17.0 or later for
-   local development/deploy workflows documented by Netlify.
-10. Open the deployed site URL to join as a participant.
-11. Open https://YOUR-SITE.netlify.app/host.html on the booth laptop, enter the
-    HOST_PIN, choose 4 to 8 questions, and wait for participants to join.
-12. Press Start quiz. Use Reveal answer and Next question to run the rounds.
-    Each question automatically reveals when its 30-second timer expires.
+STEP 2 — UPDATE GITHUB
+Replace repository files with this branch's contents. Confirm these paths exist:
+- netlify.toml
+- netlify/functions/api.mjs
+- netlify/functions/question-bank.mjs
+- supabase/setup.sql
+- public/index.html
+- public/host.html
 
-LOCAL DEVELOPMENT (OPTIONAL)
-1. Install Node.js 24 or later.
-2. Install the current Netlify CLI (27.17.0 or later):
-      npm install -g netlify-cli
-3. Open a terminal in the extracted project folder and run:
-      npm install
-      netlify login
-      netlify env:set HOST_PIN "your-private-host-passphrase"
-      npm run dev
-4. Open the local URL printed by Netlify CLI and /host.html.
+Delete the old netlify/server/ directory and remove @netlify/server from package.json.
+
+STEP 3 — NETLIFY ENVIRONMENT VARIABLES
+In Netlify -> Project configuration -> Environment variables add:
+HOST_PIN                Your private host-console password
+SUPABASE_URL            https://YOUR-PROJECT-REF.supabase.co
+SUPABASE_SECRET_KEY     sb_secret_...
+
+If using the legacy key, use SUPABASE_SERVICE_ROLE_KEY instead. Set one of these two server credentials, not both. Ensure the values are available to Functions. Do not put Supabase keys in browser files or GitHub.
+
+STEP 4 — DEPLOY
+Build command: npm run build
+Publish directory: public
+Functions directory: netlify/functions (set in netlify.toml)
+Node version: 24
+
+Push the replacement branch or merge it into the branch Netlify deploys. The new deploy log should not mention Netlify Server or @netlify/server.
+
+STEP 5 — RUN
+1. Host opens https://YOUR-SITE.netlify.app/host.html.
+2. Host enters HOST_PIN.
+3. Select 4, 5, 6, 7 or 8 questions.
+4. Participants scan the QR or open the join URL, then enter the six-character code and a nickname.
+5. Start the quiz once participants have joined.
+6. Host uses Reveal answer and Next question. A question automatically closes after 30 seconds.
+7. Quiz ends when all selected questions finish or the 10-minute timer expires.
+8. Reset for next group clears players and scores and generates a new game code.
 
 SCORING
-A correct answer receives:
-    round(1,000 * milliseconds remaining / 30,000)
-The server uses its own clock, not the participant's phone clock.
-Examples:
-    Correct in  3 seconds -> about 900 points
-    Correct in 10 seconds -> about 667 points
-    Correct in 15 seconds -> 500 points
-    Correct in 25 seconds -> about 167 points
-    Incorrect / timeout  -> 0 points
+round(1,000 * milliseconds remaining / 30,000)
+Correct at 3 seconds: about 900 points.
+Correct at 15 seconds: 500 points.
+Correct at 25 seconds: about 167 points.
+Wrong or timeout: 0 points.
+Timing is evaluated by the database clock, not the participant's device.
 
-HOST WORKFLOW
-1. Open /host.html and authenticate using HOST_PIN.
-2. Pick 4 to 8 questions. The bank is balanced and the order is shuffled.
-3. Put the QR code on the projector so participants can join at /.
-4. Start when everyone is in the lobby.
-5. The 10-minute overall clock and 30-second question clock start on the server.
-6. Reveal early or let the 30-second timer reveal automatically.
-7. Read the explanation and key takeaway, then select Next question.
-8. The leaderboard appears after all selected questions or when the 10-minute
-   limit expires.
-9. Select Reset for next group to clear the room and scores.
+TROUBLESHOOTING
+- Database not configured: check SUPABASE_URL and SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY, then redeploy.
+- Invalid API key: use the Supabase server Secret key or legacy service_role key, not a publishable/anon key.
+- RPC function missing: run all of supabase/setup.sql in Supabase SQL Editor again.
+- HOST_PIN missing: add it in Netlify and redeploy.
+- QR service blocked: copy the join URL displayed below the QR or create a QR with your approved internal tool.
 
-NOTES
-- QR code artwork is generated using a third-party QR endpoint from the public
-  site URL. If that endpoint is blocked by your network, the join URL is shown
-  below the QR code and can be copied.
-- The app does not save participant names or scores to a database. State exists
-  in the Netlify Server process memory for the active event only.
-- Keep HOST_PIN private. The participant link is public, but host actions require
-  the private PIN.
-- If Netlify Server is not enabled for your plan/account, don't deploy this as
-  a static-only site expecting multiplayer to work. A static page cannot share
-  live game state by itself. Use a realtime backend (for example Supabase or
-  Firebase) or run the included local Python multiplayer version instead.
+SECURITY
+- Supabase server key is only used by the Netlify Function.
+- RLS is enabled and anon/authenticated database roles have no table access.
+- Only the Netlify Function can execute the game-state RPC.
+- Host-only actions require HOST_PIN.
+- Scenarios are fictional training examples. Do not follow links or scan codes shown in the images.
+- This is a single-room booth game. Reset between groups. Names and scores remain in the Supabase state row until reset.
+
+REFERENCE DOCUMENTATION
+Netlify Functions: https://docs.netlify.com/build/functions/
+Netlify Function environment variables: https://docs.netlify.com/build/functions/environment-variables/
+Supabase API keys: https://supabase.com/docs/guides/getting-started/api-keys
