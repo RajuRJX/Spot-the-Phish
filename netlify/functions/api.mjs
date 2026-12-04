@@ -38,19 +38,35 @@ function chooseQuestions(count) {
     .map(q=>({...q,options:["Phishing","Legitimate"]}));
 }
 async function rpc(action,payload={}) {
-  const url=String(process.env.SUPABASE_URL||"").replace(/\/+$/,"");
+  const rawUrl=String(process.env.SUPABASE_URL||"").trim();
   const secret=String(process.env.SUPABASE_SECRET_KEY||"");
   const legacy=String(process.env.SUPABASE_SERVICE_ROLE_KEY||"");
   const key=secret||legacy;
-  if(!url||!key) throw new Error("Configure SUPABASE_URL and SUPABASE_SECRET_KEY in Netlify, then redeploy.");
+  if(!rawUrl||!key) throw new Error("Configure SUPABASE_URL and SUPABASE_SECRET_KEY in Netlify, then redeploy.");
+  let projectUrl;
+  try {
+    const parsed=new URL(rawUrl);
+    if(parsed.protocol!=="https:" || parsed.username || parsed.password || parsed.search || parsed.hash)
+      throw new Error("invalid URL format");
+    let pathname=parsed.pathname.replace(/\\/+$/,"");
+    // Accept the Project URL or the REST API base URL. The RPC route is appended below.
+    if(pathname.endsWith("/rest/v1")) pathname=pathname.slice(0,-8);
+    if(pathname!=="" && pathname!=="/") throw new Error("unexpected URL path");
+    projectUrl=parsed.origin;
+  } catch {
+    throw new Error("Invalid SUPABASE_URL. Use only the Supabase Project URL, e.g. https://YOUR-PROJECT-REF.supabase.co. Do not paste a dashboard URL or an RPC endpoint.");
+  }
   const headers={apikey:key,"content-type":"application/json",accept:"application/json"};
   if(!secret&&legacy) headers.authorization="Bearer "+legacy;
-  const response=await fetch(url+"/rest/v1/rpc/spot_the_phish_action",{
+  const response=await fetch(projectUrl+"/rest/v1/rpc/spot_the_phish_action",{
     method:"POST",headers,body:JSON.stringify({p_action:action,p_payload:payload})
   });
   const raw=await response.text();
   let data={}; try { data=raw?JSON.parse(raw):{}; } catch { data={error:raw||"Invalid database response."}; }
-  if(!response.ok) throw new Error(data.message||data.details||data.hint||data.error||"Database request failed ("+response.status+").");
+  if(!response.ok) {
+    if(data.code==="PGRST125") throw new Error("Supabase rejected the REST API path (PGRST125). In Netlify, set SUPABASE_URL to the Project URL only, e.g. https://YOUR-PROJECT-REF.supabase.co. The app adds /rest/v1/rpc/... automatically.");
+    throw new Error(data.message||data.details||data.hint||data.error||"Database request failed ("+response.status+").");
+  }
   if(data.error) throw new Error(data.error);
   return data;
 }
