@@ -48,7 +48,7 @@ async function rpc(action,payload={}) {
     const parsed=new URL(rawUrl);
     if(parsed.protocol!=="https:" || parsed.username || parsed.password || parsed.search || parsed.hash)
       throw new Error("invalid URL format");
-    let pathname=parsed.pathname.replace(/\\/+$/,"");
+    let pathname=parsed.pathname; while (pathname.endsWith("/")) pathname=pathname.slice(0,-1);
     // Accept the Project URL or the REST API base URL. The RPC route is appended below.
     if(pathname.endsWith("/rest/v1")) pathname=pathname.slice(0,-8);
     if(pathname!=="" && pathname!=="/") throw new Error("unexpected URL path");
