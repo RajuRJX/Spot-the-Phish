@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Spot the Phish | Host console</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="host-body">
+  <main class="host-shell">
+    <header class="host-header">
+      <div class="brand-row"><div class="brand-mark">SP</div><div><div class="eyebrow">SOC BOOTH CONTROL PANEL</div><h1>Spot the <span>Phish</span></h1></div></div>
+      <div class="host-stats">
+        <div class="stat"><strong id="participant-count">0</strong><span>Players joined</span></div>
+        <div class="stat"><strong id="host-round-stat">—</strong><span>Current round</span></div>
+      </div>
+    </header>
+
+    <section id="host-auth" class="panel auth-panel">
+      <div class="eyebrow">HOST ACCESS</div><h2>Open the host console</h2>
+      <p class="muted">Enter the host PIN configured in your Netlify environment variables.</p>
+      <form id="host-auth-form" class="host-auth-form">
+        <label for="host-pin">Host PIN</label><input id="host-pin" type="password" autocomplete="current-password" placeholder="Enter host PIN" required>
+        <button class="primary-button" type="submit">Connect as host <span>→</span></button>
+      </form>
+      <p id="host-auth-error" class="error-message" role="alert"></p>
+      <p id="host-connection" class="tiny muted">Connecting to the game server…</p>
+    </section>
+
+    <section id="host-lobby" class="host-lobby-grid hidden">
+      <div class="panel qr-panel">
+        <div class="eyebrow">PLAYER JOIN LINK</div><h2>Scan to join</h2>
+        <img id="join-qr" alt="QR code for participants to join the quiz">
+        <p id="join-url" class="join-url"></p>
+        <button id="copy-url" class="secondary-button" type="button">Copy join link</button>
+        <p class="tiny muted">Participants can join from any device with internet access.</p>
+      </div>
+      <div class="panel host-how">
+        <div class="eyebrow">SESSION CONFIGURATION</div><h2>Set up your quiz</h2>
+        <label for="question-count">Number of questions</label>
+        <select id="question-count"><option value="4">4 questions</option><option value="5">5 questions</option><option value="6">6 questions</option><option value="7">7 questions</option><option value="8" selected>8 questions</option></select>
+        <div class="config-summary">
+          <div><span>Overall quiz timer</span><strong>10:00 minutes</strong></div>
+          <div><span>Time per question</span><strong>00:30 seconds</strong></div>
+          <div><span>Scoring</span><strong>Up to 1,000 points</strong></div>
+          <div><span>Question mix</span><strong>Balanced phishing + legitimate</strong></div>
+        </div>
+        <p class="muted tiny">Even question counts are split equally. Odd counts differ by only one. The order is shuffled for each game.</p>
+        <div class="host-lobby-bottom"><div><strong id="lobby-player-count">0 players</strong><p class="tiny muted">Waiting for participants to join.</p></div><button id="start-game" class="primary-button" type="button" disabled>Start quiz <span>→</span></button></div>
+      </div>
+      <p id="host-message-lobby" class="error-message full-width" role="alert"></p>
+    </section>
+
+    <section id="host-active" class="hidden">
+      <div class="active-topbar">
+        <div><span class="eyebrow">LIVE SECURITY CHALLENGE</span><h2 id="host-round">QUESTION 1 / 6</h2></div>
+        <div class="timer-row host-timers">
+          <div class="timer-tile"><small>QUIZ TIME LEFT</small><strong id="host-game-clock">10:00</strong></div>
+          <div class="timer-tile timer-accent"><small>QUESTION TIME LEFT</small><strong id="host-question-clock">00:30</strong></div>
+        </div>
+      </div>
+      <div class="host-game-grid">
+        <section class="panel scenario-panel">
+          <div class="status-row"><span id="host-phase" class="pill">ANSWERS OPEN</span><span id="host-answered" class="muted">0 of 0 answered</span></div>
+          <h2 id="host-question-title"></h2><p id="host-question-prompt" class="muted"></p>
+          <div class="sim-badge">TRAINING SIMULATION • DO NOT CLICK OR SCAN</div>
+          <div class="host-image-wrap"><img id="host-question-image" alt="Current phishing awareness scenario"></div>
+          <div class="question-clock-track"><div id="host-question-bar" class="question-clock-fill"></div></div>
+          <div id="host-reveal" class="host-reveal hidden"><div class="eyebrow">CORRECT CLASSIFICATION</div><h2 id="host-correct-answer"></h2><p id="host-explanation"></p><div class="takeaway"><strong>Key takeaway</strong><span id="host-takeaway"></span></div></div>
+          <div class="host-controls"><button id="reveal-answer" class="primary-button" type="button">Reveal answer</button><button id="next-question" class="primary-button hidden" type="button">Next question →</button><button id="end-session" class="danger-button" type="button">End session</button></div>
+        </section>
+        <aside class="panel live-panel">
+          <div class="eyebrow">LIVE PARTICIPATION</div><h2>Players</h2>
+          <div class="live-progress"><div id="progress-bar"></div></div><p id="progress-label" class="muted tiny">0 of 0 answered</p>
+          <div id="live-participants" class="participant-list"></div>
+          <div class="leaderboard-title">LIVE LEADERBOARD</div><div id="host-leaderboard" class="leaderboard"></div>
+        </aside>
+      </div>
+      <p id="host-message-active" class="error-message" role="alert"></p>
+    </section>
+
+    <section id="host-final" class="panel final-panel hidden">
+      <div class="eyebrow">GAME COMPLETE</div><div class="reveal-icon trophy">🏆</div><h2>Security Expo leaderboard</h2>
+      <p id="final-reason" class="muted"></p><div id="final-leaderboard" class="leaderboard"></div>
+      <div class="host-controls"><button id="play-again" class="primary-button" type="button">Reset for next group</button></div>
+    </section>
+    <footer class="participant-footer">SPOT THE PHISH <span>•</span> STOP <span>•</span> CHECK <span>•</span> REPORT</footer>
+  </main>
+  <script src="/host.js"></script>
+</body>
+</html>

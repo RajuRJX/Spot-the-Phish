@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#081426">
+  <title>Spot the Phish | Join the challenge</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="participant-body">
+  <main class="participant-shell">
+    <header class="brand-row">
+      <div class="brand-mark">SP</div>
+      <div><div class="eyebrow">SECURITY EXPO CHALLENGE</div><h1>Spot the <span>Phish</span></h1></div>
+      <div class="brand-spacer"></div><span id="connection-pill" class="connection-pill">CONNECTING</span>
+    </header>
+
+    <section id="join-card" class="panel join-card">
+      <div class="eyebrow">PLAY THE LIVE QUIZ</div>
+      <h2>Can you spot the red flags?</h2>
+      <p class="muted">Enter a nickname to join the SOC challenge on the main booth screen.</p>
+      <form id="join-form">
+        <label for="nickname">Your nickname</label>
+        <input id="nickname" maxlength="24" autocomplete="nickname" placeholder="e.g. CyberNinja" required>
+        <button class="primary-button" type="submit">Join the game <span>→</span></button>
+      </form>
+      <div class="rules-strip">
+        <div><strong>10 min</strong><small>total game time</small></div>
+        <div><strong>30 sec</strong><small>per question</small></div>
+        <div><strong>1,000</strong><small>max points / question</small></div>
+      </div>
+      <p id="join-error" class="error-message" role="alert"></p>
+      <p class="tiny muted">No account or app installation required. Use the same Wi-Fi is not required; this game is hosted online.</p>
+    </section>
+
+    <section id="game-card" class="panel game-card hidden">
+      <div class="status-row">
+        <span id="phase-pill" class="pill">WAITING FOR HOST</span>
+        <span id="round-count" class="muted">Waiting for host</span>
+      </div>
+      <div class="timer-row participant-timers">
+        <div class="timer-tile"><small>QUIZ TIME LEFT</small><strong id="player-game-clock">10:00</strong></div>
+        <div class="timer-tile timer-accent"><small>QUESTION TIME LEFT</small><strong id="player-question-clock">00:30</strong></div>
+      </div>
+      <div id="lobby-view" class="lobby-view">
+        <div class="waiting-orb">⌛</div>
+        <h2>You're in!</h2>
+        <p class="muted">Watch the main booth screen. Your host will start the challenge shortly.</p>
+        <div class="live-dot"></div><span class="tiny muted">Waiting for the first question</span>
+      </div>
+      <div id="question-view" class="hidden">
+        <div class="question-heading"><div class="eyebrow">ANALYSE THE MESSAGE</div><h2 id="question-title" class="question-title"></h2><p id="question-prompt" class="question-prompt"></p></div>
+        <div class="sim-badge">TRAINING SIMULATION • DO NOT FOLLOW LINKS OR SCAN CODES</div>
+        <div class="question-image-wrap"><img id="question-image" alt="Simulated security message" class="question-image"></div>
+        <div class="question-clock-track"><div id="player-question-bar" class="question-clock-fill"></div></div>
+        <div class="answer-area" id="answer-area"></div>
+        <div id="submitted-note" class="submitted-note hidden">✓ Answer submitted. Faster correct answers earn more points.</div>
+        <p class="scoring-note">Correct answer: up to 1,000 points. Wrong answer or timeout: 0 points.</p>
+      </div>
+      <div id="reveal-view" class="hidden">
+        <div class="reveal-icon">✓</div><div class="eyebrow">ANSWER REVEALED</div><h2 id="reveal-answer"></h2>
+        <p id="reveal-result" class="result-message"></p>
+        <div class="takeaway"><strong>Why?</strong><span id="reveal-explanation"></span></div>
+        <div class="takeaway takeaway-blue"><strong>Remember</strong><span id="reveal-takeaway"></span></div>
+        <p class="tiny muted">The host will move to the next scenario.</p>
+      </div>
+      <div id="final-view" class="hidden">
+        <div class="reveal-icon trophy">🏆</div><div class="eyebrow">CHALLENGE COMPLETE</div><h2>Final leaderboard</h2>
+        <div id="my-final-score" class="my-score"></div><div id="participant-leaderboard" class="leaderboard"></div>
+        <p class="muted">Thanks for helping keep the organisation safer.</p>
+      </div>
+    </section>
+    <footer class="participant-footer">THINK BEFORE YOU CLICK <span>•</span> VERIFY <span>•</span> REPORT</footer>
+  </main>
+  <script src="/participant.js"></script>
+</body>
+</html>
