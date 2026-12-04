@@ -69,7 +69,7 @@ begin
   select coalesce(jsonb_agg(jsonb_build_object(
     'id',p.key,'name',p.value->>'name',
     'score',coalesce((p.value->>'score')::integer,0),
-    'answered',jsonb_object_length(coalesce(p.value->'answers','{}'::jsonb))
+    'answered',(select count(*) from jsonb_object_keys(coalesce(p.value->'answers','{}'::jsonb)))
   ) order by coalesce((p.value->>'score')::integer,0) desc,p.value->>'name' asc),'[]'::jsonb)
   into v_leaderboard from jsonb_each(v_players) as p(key,value);
 
