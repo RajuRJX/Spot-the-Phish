@@ -1,11 +1,11 @@
-START HERE
-==========
+SPOT THE PHISH — START HERE
 
-1. Read README_DEPLOY_TO_NETLIFY.txt.
-2. This is the Netlify multiplayer project folder.
-3. Publish it through Git-connected Netlify deployment; the host page is
-   /host.html and participants join at /.
-4. Configure HOST_PIN as a Netlify runtime environment variable before launch.
+This is the Netlify Functions + Supabase edition. It removes the paid Netlify Server feature that caused the previous deployment error.
 
-This package requires Netlify Server WebSocket support (currently Early Access).
-It is not a static-only drag-and-drop site.
+1. Create a Supabase project.
+2. Run supabase/setup.sql in Supabase SQL Editor.
+3. Add HOST_PIN, SUPABASE_URL and SUPABASE_SECRET_KEY to Netlify Environment variables (Functions must have access).
+4. Deploy this branch in Netlify. Build command: npm run build; publish: public.
+5. Open /host.html, enter the host PIN and display the QR code.
+
+Read README_DEPLOY_TO_NETLIFY.txt for the full deployment steps and troubleshooting.
